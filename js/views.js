@@ -1074,8 +1074,20 @@ S5 深度氧化+过滤：COD −60%，苯胺 −90%</div>
     </body></html>`;
   }
 
+  function drawings(m) {
+    if (!window.ADRAW) return '<div class="empty">工程图纸模块加载中，请刷新页面重试。</div>';
+    try { return window.ADRAW.page(m); }
+    catch (e) { return '<div class="empty">生成工程图纸失败：' + esc(e && e.message ? e.message : String(e)) + '</div>'; }
+  }
+
+  function site(m) {
+    if (!window.ADRAW) return '<div class="empty">厂区图纸模块加载中，请刷新页面重试。</div>';
+    try { return window.ADRAW.sitePage(m); }
+    catch (e) { return '<div class="empty">生成厂区视图失败：' + esc(e && e.message ? e.message : String(e)) + '</div>'; }
+  }
+
   return {
-    overview, process, energy, waste, optimize, clean, econ, hse, qa, modelTab, reportHtml,
+    overview, process, energy, waste, optimize, clean, econ, hse, qa, modelTab, reportHtml, drawings, site,
     snapTable, flowSvg
   };
 })();

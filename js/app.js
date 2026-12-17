@@ -45,6 +45,8 @@
     sim: null,
     hazop: { node: 'all', band: 'all', q: '' },
     qa: { cat: 'all', q: '' },
+    dwg: 'pfd',
+    siteView: '3d',
     disp: { q: 0.2, u: 2.0, H: 1.0, stab: 'D' }
   };
   let model = CALC.compute(state.params);
@@ -93,6 +95,8 @@
   const TABS = {
     overview: ['总览驾驶舱', '硝基苯催化加氢制苯胺 · 全流程自动核算与实时诊断'],
     process: ['工艺仿真与物料衡算', '反应参数 → 代理模型 → 物料衡算与氢气循环'],
+    drawings: ['工程图纸', '带控制点工艺流程图（PFD）· 设备布置示意图（平面 + 立面）· A3 打印 / PDF / SVG 导出'],
+    site: ['厂区总平面与 3D 模型', '可旋转缩放的 3D 厂区模型 · 厂区总平面布置示意图（AN-SIT-01）· A3 打印 / PDF / SVG 导出'],
     energy: ['能耗与碳排放核算', '余热回收 · 蒸汽平衡 · 电耗 · 范围 1+2 碳排放'],
     waste: ['三废诊断与清洁治理', '废水五段处理 · 废气冷凝吸附 · 固废资源化与处置'],
     optimize: ['多目标参数寻优', '代理模型采样 + 帕累托前沿 + 局部搜索：利润最大 · 碳排最小 · 清洁指数最高'],
@@ -123,6 +127,7 @@
     if (pillT) pillT.textContent = '清洁生产' + m.clean.levelName + ' · 指数 ' + f(m.clean.index, 1);
     const fn = state.tab === 'model' ? window.AVIEWS.modelTab : window.AVIEWS[state.tab];
     const view = $('#view');
+    if (window.AVIEW3D) window.AVIEW3D.stop();
     if (view) view.innerHTML = fn ? fn(m) : '';
     const side = $('#sideStatus');
     if (side) {
@@ -140,6 +145,8 @@
       updateHazopTable();
     } else if (state.tab === 'qa') {
       updateQaList();
+    } else if (state.tab === 'site' && window.AVIEW3D) {
+      window.AVIEW3D.mount();
     }
   }
 
@@ -395,6 +402,78 @@
     }
     openReportOverlay(html);
     toast('新窗口被浏览器拦截，已改为页内预览：可打印 / 另存为 PDF，或下载 HTML 文件。', 'info', 4500);
+  }
+
+  // ======================= 工程图纸导出 =======================
+  function curDwgKind() { return state.tab === 'site' ? 'site' : (state.dwg || 'pfd'); }
+  function exportDwgSvg() {
+    if (!window.ADRAW) { toast('图纸模块尚未加载完成，请稍后重试。', 'warn'); return; }
+    const kind = curDwgKind();
+    try {
+      const blob = new Blob([window.ADRAW.svgFile(kind, model)], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const fn = window.ADRAW.fileName(kind);
+      a.href = url; a.download = fn; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 800);
+      toast('已下载 ' + fn + '（矢量图，可在 CAD / Inkscape / Illustrator 中编辑）', 'info', 4200);
+    } catch (e) { toast('导出 SVG 失败：' + (e && e.message ? e.message : e), 'err', 4500); }
+  }
+  function exportDwgHtml() {
+    if (!window.ADRAW) { toast('图纸模块尚未加载完成，请稍后重试。', 'warn'); return; }
+    const kind = curDwgKind();
+    try {
+      const fn = window.ADRAW.fileName(kind).replace(/\.svg$/, '') + '.html';
+      downloadHtml(fn, window.ADRAW.printHtml(kind, model));
+      toast('已下载 ' + fn + '（含 A3 横版打印样式的离线出图页）', 'info', 4200);
+    } catch (e) { toast('导出 HTML 失败：' + (e && e.message ? e.message : e), 'err', 4500); }
+  }
+  function closeDwgOverlay() {
+    const ov = document.getElementById('dwgOverlay');
+    if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+  }
+  function openDwgOverlay(html, title) {
+    closeDwgOverlay();
+    const ov = document.createElement('div');
+    ov.id = 'dwgOverlay';
+    ov.className = 'report-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-label', '工程图纸打印预览');
+    ov.innerHTML = `<div class="report-ov-bar"><b>${esc(title)} · 页内预览</b><span class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary sm" data-dwg-ov="print">打印 / 另存为 PDF</button><button class="btn sm ghost" data-dwg-ov="close">关闭预览</button></span></div><iframe class="report-ov-frame" title="工程图纸打印预览"></iframe>`;
+    document.body.appendChild(ov);
+    const fr = ov.querySelector('iframe');
+    fr.srcdoc = html;
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('[data-dwg-ov]'); if (!b) return;
+      e.preventDefault();
+      if (b.dataset.dwgOv === 'close') closeDwgOverlay();
+      else {
+        try { fr.contentWindow.focus(); fr.contentWindow.print(); }
+        catch (err) { toast('调用打印失败，请在预览区内点击「打印 / 另存为 PDF」按钮。', 'warn', 4000); }
+      }
+    });
+    return ov;
+  }
+  function openDwgPrint(kind) {
+    if (!window.ADRAW) { toast('图纸模块尚未加载完成，请稍后重试。', 'warn'); return; }
+    let html, title;
+    try {
+      if (kind === 'all') { html = window.ADRAW.printAllHtml(model); title = '工程图纸（三图合一）'; }
+      else { const kd = curDwgKind(); html = window.ADRAW.printHtml(kd, model); title = window.ADRAW.sheets[kd].no + ' ' + window.ADRAW.sheets[kd].title; }
+    } catch (e) { toast('生成图纸失败：' + (e && e.message ? e.message : e), 'err', 5000); return; }
+    let w = null;
+    try { w = window.open('', '_blank'); } catch (e) { w = null; }
+    if (w) {
+      try {
+        w.document.open(); w.document.write(html); w.document.close();
+        if (w.focus) w.focus();
+        toast('A3 出图页已在新窗口打开：点击「打印 / 另存为 PDF」，纸张选 A3、横向、边距「无」、勾选「背景图形」。', 'info', 5200);
+        return;
+      } catch (e) { /* fall through to overlay */ }
+    }
+    openDwgOverlay(html, title);
+    toast('新窗口被浏览器拦截，已改为页内预览：点击「打印 / 另存为 PDF」即可出图（A3 横向）。', 'info', 5200);
   }
 
   // ======================= 泄漏扩散 =======================
@@ -756,6 +835,12 @@
     if (a === 'sim-scn') { simInit(act.dataset.scn, true); renderSimPanel(); return; }
     if (a === 'sim-toggle') { simToggle(); return; }
     if (a === 'sim-reset') { if (state.sim) { simInit(state.sim.scn, true); renderSimPanel(); } return; }
+    if (a === 'dwg') { state.dwg = act.dataset.dwg || 'pfd'; render(true); return; }
+    if (a === 'site-view') { state.siteView = act.dataset.view || '3d'; render(true); return; }
+    if (a === 'dwg-print') { openDwgPrint('one'); return; }
+    if (a === 'dwg-all') { openDwgPrint('all'); return; }
+    if (a === 'dwg-svg') { exportDwgSvg(); return; }
+    if (a === 'dwg-html') { exportDwgHtml(); return; }
   }
 
   function onDocClick(e) {
@@ -835,7 +920,7 @@
       view.addEventListener('change', onViewChange);
     }
     window.addEventListener('beforeunload', function () { if (state.sim) simStopTimer(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeReportOverlay(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeReportOverlay(); closeDwgOverlay(); } });
   }
 
   // ======================= 开启页与页脚参考资料 =======================
