@@ -328,8 +328,32 @@ window.ADATA = (function () {
     '清洁生产指标阈值（一/二/三级）为竞赛设计阶段构建的参考基准，参考行业先进水平与标准限值设定，不代表官方发布的苯胺行业专用评价标准；正式评价请以现行有效标准为准。'
   ];
 
+  // 与 SOURCES 逐项对应：可点击的原文 / 官方来源（无可靠链接的条目留空）
+  const SOURCE_LINKS = [
+    [
+      { t: 'NIST · 硝基苯', u: 'https://webbook.nist.gov/cgi/cbook.cgi?ID=C98953&Mask=2' },
+      { t: 'NIST · 苯胺', u: 'https://webbook.nist.gov/cgi/cbook.cgi?ID=C62533&Mask=2' },
+      { t: 'NIST · 环己胺', u: 'https://webbook.nist.gov/cgi/cbook.cgi?ID=C108918&Mask=2' }
+    ],
+    [
+      { t: '标准条目（百度百科）', u: 'https://baike.baidu.com/item/%E7%9F%B3%E6%B2%B9%E5%8C%96%E5%AD%A6%E5%B7%A5%E4%B8%9A%E6%B1%A1%E6%9F%93%E7%89%A9%E6%8E%92%E6%94%BE%E6%A0%87%E5%87%86/56578634' }
+    ],
+    [
+      { t: '生态环境部 · 答记者问', u: 'http://www.mee.gov.cn/ywdt/zbft/202601/t20260105_1139911.shtml' }
+    ],
+    [],
+    [
+      { t: 'ChemicalBook · 苯胺', u: 'https://m.chemicalbook.com/ChemicalProductProperty_CN_CB00126842.htm' }
+    ],
+    [],
+    [
+      { t: '生态环境部 · 清洁生产评价指标体系文件', u: 'https://www.mee.gov.cn/xxgk2018/xxgk/xxgk10/202302/W020230217779700895251.pdf' },
+      { t: '国家发展改革委 · 征求意见稿', u: 'https://www.ndrc.gov.cn/xxgk/zcfb/tz/201610/t20161009_963211.html' }
+    ]
+  ];
+
   return {
     M, NM3_PER_KMOL, H2_KG_PER_NM3, COD_AN, N_IN_AN, N_IN_NH3, THERMO,
-    DEFAULT_PARAMS, INDICATORS, LEVEL_META, ELEC_FACTORS, STANDARDS, HAZOP, QA, SOURCES
+    DEFAULT_PARAMS, INDICATORS, LEVEL_META, ELEC_FACTORS, STANDARDS, HAZOP, QA, SOURCES, SOURCE_LINKS
   };
 })();

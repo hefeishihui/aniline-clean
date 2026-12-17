@@ -838,9 +838,60 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeReportOverlay(); });
   }
 
+  // ======================= 开启页与页脚参考资料 =======================
+  function renderFooter() {
+    const el = $('#siteFoot'); if (!el) return;
+    const links = D.SOURCE_LINKS || [];
+    const items = D.SOURCES.map((s, i) => {
+      const ls = (links[i] || []).map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer" title="${esc(l.t)}">${esc(l.t)}</a>`).join('');
+      return `<li><span>${esc(s)}</span>${ls ? `<span class="src-links">${ls}</span>` : ''}</li>`;
+    }).join('');
+    el.innerHTML = `<div class="site-foot-card">
+      <div class="site-foot-h"><h3>引用参考资料</h3><span>以下标准、物性数据与排放因子是本平台公式、限值、权重及安全数据的依据；标准限值以现行有效文本为准。</span></div>
+      <ol class="src-foot">${items}</ol>
+      <div class="site-foot-base"><span>苯胺清洁生产全流程智能优化与能碳安全管控平台 · 概念设计精度 ±30%</span><span>全部计算在浏览器本地完成 · 离线可用 · 数据不上传</span></div>
+    </div>`;
+  }
+
+  function initSplash() {
+    const sp = $('#splash'); if (!sp) return;
+    const root = document.documentElement, app = document.querySelector('.app');
+    const skip = /[?&]nointro=1/.test(location.search) || location.hash === '#app';
+    function lock(on) {
+      root.classList.toggle('splash-open', on);
+      if (app) { try { app.inert = on; } catch (e) { /* 旧浏览器无 inert */ } }
+    }
+    function isOpen() { return !sp.hidden && !sp.classList.contains('out'); }
+    function open() {
+      sp.hidden = false; sp.classList.remove('out'); lock(true);
+      const b = $('#enterApp'); if (b) b.focus();
+    }
+    function close() {
+      if (!isOpen()) return;
+      sp.classList.add('out'); lock(false);
+      const cur = $('.nav-item.on');
+      if (cur) { try { cur.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+      setTimeout(() => { sp.hidden = true; }, 650);
+    }
+    const btn = $('#enterApp'); if (btn) btn.addEventListener('click', close);
+    const brand = $('.brand');
+    if (brand) {
+      brand.setAttribute('role', 'button'); brand.setAttribute('tabindex', '0'); brand.setAttribute('title', '返回开启页');
+      brand.addEventListener('click', open);
+      brand.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    }
+    document.addEventListener('keydown', e => {
+      if (isOpen() && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); close(); }
+    });
+    if (skip) { sp.hidden = true; lock(false); }
+    else { lock(true); const b = $('#enterApp'); if (b) setTimeout(() => b.focus(), 60); }
+  }
+
   function init() {
     if (!window.AVIEWS) { setTimeout(init, 30); return; }
     bindEvents();
+    renderFooter();
+    initSplash();
     render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

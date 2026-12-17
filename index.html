@@ -8,6 +8,91 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
+    <div class="sp-bg" aria-hidden="true">
+      <span class="sp-orb sp-orb1"></span>
+      <span class="sp-orb sp-orb2"></span>
+      <span class="sp-orb sp-orb3"></span>
+      <span class="sp-grid"></span>
+      <span class="sp-sheen"></span>
+    </div>
+    <div class="sp-particles" aria-hidden="true">
+      <i style="--x:8%;--y:82%;--d:0s;--s:5px"></i><i style="--x:18%;--y:64%;--d:1.6s;--s:3px"></i>
+      <i style="--x:27%;--y:88%;--d:3.1s;--s:4px"></i><i style="--x:38%;--y:70%;--d:.8s;--s:3px"></i>
+      <i style="--x:49%;--y:86%;--d:2.4s;--s:5px"></i><i style="--x:61%;--y:74%;--d:4s;--s:3px"></i>
+      <i style="--x:70%;--y:90%;--d:1.1s;--s:4px"></i><i style="--x:81%;--y:72%;--d:3.6s;--s:3px"></i>
+      <i style="--x:90%;--y:84%;--d:2s;--s:5px"></i><i style="--x:94%;--y:56%;--d:.4s;--s:3px"></i>
+      <i style="--x:6%;--y:46%;--d:2.8s;--s:3px"></i><i style="--x:56%;--y:94%;--d:5s;--s:4px"></i>
+    </div>
+    <svg class="sp-mol" viewBox="0 0 560 560" aria-hidden="true">
+      <defs>
+        <radialGradient id="spg1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#3fe0b5" stop-opacity=".34"/>
+          <stop offset="100%" stop-color="#3fe0b5" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="spg2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a8f7e2"/>
+          <stop offset="100%" stop-color="#4cc4f0"/>
+        </linearGradient>
+        <filter id="spglow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <circle cx="280" cy="280" r="252" fill="url(#spg1)"/>
+      <g class="sp-ring">
+        <circle cx="280" cy="280" r="214" fill="none" stroke="rgba(190,255,235,.30)" stroke-width="1.2" stroke-dasharray="3 11"/>
+        <circle cx="280" cy="280" r="170" fill="none" stroke="rgba(190,255,235,.15)" stroke-width="1"/>
+      </g>
+      <g class="sp-spin s1"><circle cx="280" cy="66" r="4.2" fill="#8ff5dc"/></g>
+      <g class="sp-spin s2"><circle cx="280" cy="90" r="2.8" fill="#7fe3ff"/></g>
+      <g class="sp-spin s3"><circle cx="280" cy="108" r="3.4" fill="#ffe9b0"/></g>
+      <g class="sp-molecule" filter="url(#spglow)">
+        <polygon points="280,212 356.2,256 356.2,344 280,388 203.8,344 203.8,256" fill="rgba(63,224,181,.07)" stroke="url(#spg2)" stroke-width="3.2" stroke-linejoin="round"/>
+        <circle cx="280" cy="300" r="50" fill="none" stroke="rgba(168,247,226,.55)" stroke-width="2.2"/>
+        <g stroke="rgba(168,247,226,.55)" stroke-width="2" stroke-linecap="round">
+          <line x1="356.2" y1="256" x2="380.6" y2="241.9"/>
+          <line x1="356.2" y1="344" x2="380.6" y2="358.1"/>
+          <line x1="280" y1="388" x2="280" y2="412"/>
+          <line x1="203.8" y1="344" x2="179.4" y2="358.1"/>
+          <line x1="203.8" y1="256" x2="179.4" y2="241.9"/>
+        </g>
+        <g fill="rgba(255,255,255,.06)" stroke="rgba(168,247,226,.5)" stroke-width="1.6">
+          <circle cx="391.5" cy="235.6" r="11"/><circle cx="391.5" cy="364.4" r="11"/><circle cx="280" cy="423" r="11"/><circle cx="168.5" cy="364.4" r="11"/><circle cx="168.5" cy="235.6" r="11"/>
+        </g>
+        <g fill="#dffcf4" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+          <text x="391.5" y="239.5">H</text><text x="391.5" y="368.3">H</text><text x="280" y="427">H</text><text x="168.5" y="368.3">H</text><text x="168.5" y="239.5">H</text>
+        </g>
+        <line x1="280" y1="212" x2="280" y2="154" stroke="url(#spg2)" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="280" cy="128" r="26" fill="rgba(76,196,240,.18)" stroke="#a8f7e2" stroke-width="2.6"/>
+        <text x="280" y="135.5" text-anchor="middle" font-size="21" font-weight="800" fill="#eafff8" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">NH₂</text>
+      </g>
+    </svg>
+    <div class="sp-inner">
+      <div class="sp-eyebrow"><span class="sp-line"></span><span>ANILINE CLEAN PRODUCTION PLATFORM</span><span class="sp-line"></span></div>
+      <h1 class="sp-title" id="splashTitle">苯胺清洁生产</h1>
+      <div class="sp-sub">全流程智能优化与能碳安全管控平台</div>
+      <p class="sp-desc">以硝基苯催化加氢制苯胺（10 万 t/a）为对象，覆盖工艺仿真 · 多目标寻优 · 三废治理 · 能碳核算 · 清洁生产评价 · 技术经济 · HSE 预警，一站式自动计算。</p>
+      <div class="sp-chips">
+        <span>工艺仿真</span><span>多目标寻优</span><span>三废诊断</span><span>能碳核算</span><span>清洁生产评价</span><span>技术经济</span><span>HAZOP 与预警</span><span>答辩问答</span>
+      </div>
+      <div class="sp-stats">
+        <div><b>10<small>万 t/a</small></b><em>装置规模</em></div>
+        <div><b>10<small>个</small></b><em>功能页签</em></div>
+        <div><b>8<small>项</small></b><em>清洁生产指标</em></div>
+        <div><b>37<small>条</small></b><em>答辩问答</em></div>
+        <div><b>19<small>条</small></b><em>HAZOP 偏差</em></div>
+      </div>
+      <div class="sp-cta">
+        <button class="sp-enter" id="enterApp" type="button">
+          <span>进入平台</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <div class="sp-hint">离线运行 · 无需安装 · 参数自动保存于本机浏览器</div>
+      </div>
+    </div>
+    <div class="sp-foot">化工设计大赛 · 概念设计精度 ±30% · 标准与限值以现行有效文本为准</div>
+  </div>
   <div class="app">
     <aside class="sidebar">
       <div class="brand">
@@ -51,6 +136,7 @@
         </div>
       </header>
       <main class="view" id="view" aria-live="polite"></main>
+      <footer class="site-foot no-print" id="siteFoot" aria-label="引用参考资料"></footer>
     </div>
   </div>
   <div class="toast-wrap" id="toasts" aria-live="assertive"></div>
